@@ -1,9 +1,9 @@
 {
-  "name": "tusanhub",
-  "version": "0.2.0",
+  "name": "pinqo",
+  "version": "0.3.0",
   "private": true,
   "engines": {
-    "node": ">=24"
+    "node": ">=24.13"
   },
   "scripts": {
     "start": "node server.js",

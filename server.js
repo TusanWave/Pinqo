@@ -1,3 +1,4 @@
+const intl = require('./adapters/international')
 const http = require('node:http'),
   fs = require('node:fs'),
   path = require('node:path')
@@ -25,6 +26,21 @@ function server({
   const live = env.LIVE === '1'
   if (live && (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 24))
     throw Error('Set ADMIN_TOKEN (24+ characters)')
+  if (live) {
+    const keys = Object.entries(env).filter(
+      ([k, v]) =>
+        v &&
+        (/^(ADMIN_TOKEN|AGENT_TOKEN|METRICS_TOKEN)$/.test(k) ||
+          Object.keys(registry).some(
+            (name) => k === 'TOKEN_' + name.toUpperCase(),
+          )),
+    )
+    if (new Set(keys.map(([, v]) => v)).size !== keys.length)
+      throw Error('Use unique tokens for each role and channel')
+    for (const name of ['SLACK', 'TELEGRAM'])
+      if (env[name + '_SEND'] === '1' && !env[name + '_BOT_TOKEN'])
+        throw Error(name + ' bot token missing')
+  }
   if (!live)
     config = {
       ...config,
@@ -38,6 +54,15 @@ function server({
     }
   const core = engine({ file, env, config, transport })
   const bot = live && qq(env, transport)
+  const jobs = new Set()
+  function background(work) {
+    jobs.add(work)
+    work.finally(() => jobs.delete(work)).catch(() => {})
+  }
+  const maxPending = Number(env.MAX_PENDING || 128)
+  if (!Number.isSafeInteger(maxPending) || maxPending < 1)
+    throw Error('Invalid MAX_PENDING')
+  let pending = 0
   const srv = http.createServer(async (req, res) => {
     const send = (data, status = 200) => {
       res.writeHead(status, {
@@ -57,7 +82,7 @@ function server({
         return send({}, 403)
       if (
         req.method === 'GET' &&
-        ['/', '/ui.js', '/style.css'].includes(route)
+        ['/', '/ui.js', '/lang.js', '/style.css'].includes(route)
       ) {
         const name = route === '/' ? 'index.html' : route.slice(1)
         res.setHeader(
@@ -65,6 +90,7 @@ function server({
           {
             '/': 'text/html',
             '/ui.js': 'text/javascript',
+            '/lang.js': 'text/javascript',
             '/style.css': 'text/css',
           }[route] + '; charset=utf-8',
         )
@@ -72,9 +98,25 @@ function server({
       }
       if (req.method === 'GET' && route === '/health')
         return send({ ok: true, live })
+      if (req.method === 'GET' && route === '/metrics') {
+        if (!live || !auth(req, env.METRICS_TOKEN)) return send({}, 401)
+        res.setHeader(
+          'Content-Type',
+          'text/plain; version=0.0.4; charset=utf-8',
+        )
+        return res.end(core.metrics())
+      }
       if (req.method !== 'POST') return send({}, 404)
       const api = route.match(/^\/v1\/([a-z][a-z0-9_]{0,31})\/(events|ticket)$/)
-      if (route === '/qq/callback') {
+      const name = route.match(/^\/(telegram|slack)\/callback$/)?.[1]
+      const agent = live && auth(req, env.AGENT_TOKEN)
+      if (name) {
+        if (
+          !live ||
+          !(name === 'slack' ? env.SLACK_SIGNING_SECRET : env.TELEGRAM_SECRET)
+        )
+          return send({}, 404)
+      } else if (route === '/qq/callback') {
         if (!bot) return send({}, 404)
       } else if (api) {
         if (
@@ -86,10 +128,16 @@ function server({
       } else if (
         !route.startsWith('/admin/') ||
         (live
-          ? !auth(req, env.ADMIN_TOKEN)
+          ? !auth(req, env.ADMIN_TOKEN) && !agent
           : req.headers.origin !== 'http://' + req.headers.host)
       )
         return send({}, 401)
+      if (
+        agent &&
+        route.startsWith('/admin/') &&
+        !['/admin/state', '/admin/answer'].includes(route)
+      )
+        return send({}, 403)
       if (!req.headers['content-type']?.startsWith('application/json'))
         return send({}, 415)
       let size = 0
@@ -99,28 +147,69 @@ function server({
         chunks.push(c)
       }
       const raw = Buffer.concat(chunks)
+      if (
+        (name || api || route === '/qq/callback') &&
+        pending + jobs.size >= maxPending
+      ) {
+        res.setHeader('Retry-After', '2')
+        return send({ error: 'busy' }, 503)
+      }
+      if (name) {
+        if (!intl.authorized(name, raw, req.headers, env)) return send({}, 401)
+        const payload = JSON.parse(raw)
+        if (name === 'slack' && payload.type === 'url_verification')
+          return send({ challenge: payload.challenge })
+        const event = intl.decode(name, payload, env)
+        if (event) {
+          const msg = normalize(name, event, { [name]: adapters.webhook })
+          background(
+            core
+              .processEvent(msg)
+              .then(async (r) => {
+                if (
+                  !r.duplicate &&
+                  r.reply &&
+                  env[name.toUpperCase() + '_SEND'] === '1'
+                ) {
+                  await intl.deliver(name, event, r.reply, env, transport)
+                  core.delivery(true)
+                }
+              })
+              .catch(() => core.delivery(false)),
+          )
+        }
+        return send({ ok: true })
+      }
       if (route === '/qq/callback') {
         const x = bot.receive(raw, req.headers)
         if (x.challenge) return send(x.challenge)
         if (x.body) {
           const m = normalize('qq', x.body)
-          core
-            .processEvent(m)
-            .then((r) => {
-              if (r.reply && !r.duplicate && env.QQ_SEND === '1')
-                return bot.send(m, r.reply)
-            })
-            .catch(() => console.warn('QQ delivery failed'))
+          background(
+            core
+              .processEvent(m)
+              .then((r) => {
+                if (r.reply && !r.duplicate && env.QQ_SEND === '1')
+                  return bot.send(m, r.reply).then(() => core.delivery(true))
+              })
+              .catch(() => core.delivery(false)),
+          )
         }
         return send({ op: 12, d: 0 })
       }
       const b = JSON.parse(raw)
-      if (api)
-        return send(
-          api[2] === 'events'
-            ? await core.processEvent(normalize(api[1], b, registry))
-            : core.ticket(api[1], b.user, b.room, b.ticket),
-        )
+      if (api) {
+        pending++
+        try {
+          return send(
+            api[2] === 'events'
+              ? await core.processEvent(normalize(api[1], b, registry))
+              : core.ticket(api[1], b.user, b.room, b.ticket),
+          )
+        } finally {
+          pending--
+        }
+      }
       let result
       switch (route) {
         case '/admin/state':
@@ -129,7 +218,7 @@ function server({
           core.limits(b)
           break
         case '/admin/answer':
-          core.answer(b.id, b.text)
+          core.answer(b.id, b.text, agent ? 'agent' : 'admin')
           break
         case '/admin/test': {
           if (live) return send({}, 403)
@@ -170,18 +259,29 @@ function server({
               mentioned: !b.quiet,
             },
           )
+          m.locale = b.locale === 'zh' ? 'zh' : 'en'
           result = await core.processEvent(m, !!b.fail)
           break
         }
         default:
           return send({}, 404)
       }
-      send({ ...core.stats(), result })
+      const status = core.stats()
+      if (agent)
+        return send({
+          role: 'agent',
+          mode: status.mode,
+          tickets: status.tickets,
+        })
+      send({ ...status, role: 'admin', result })
     } catch {
-      send({ error: '请求无效或记录不存在' }, 400)
+      send({ error: 'invalid_request' }, 400)
     }
   })
-  srv.on('close', () => core.close())
+  srv.on('close', async () => {
+    await Promise.allSettled([...jobs])
+    core.close()
+  })
   return srv
 }
 module.exports = { server }
@@ -197,12 +297,15 @@ if (require.main === module) {
         ? {
             faq: {},
             orders: [],
-            prompt: '简短回答，不编造业务操作或订单状态。',
+            prompt:
+              'Use the language of the customer. Never invent order details or completed actions.',
           }
         : require('./config.example.json')
   const host = live && process.env.BIND_ALL === '1' ? '0.0.0.0' : '127.0.0.1'
-  server({
+  const instance = server({
     file: 'data/' + (live ? 'live' : 'demo') + '.sqlite',
     config,
   }).listen(port, host, () => console.log('http://' + host + ':' + port))
+  for (const signal of ['SIGINT', 'SIGTERM'])
+    process.once(signal, () => instance.close())
 }

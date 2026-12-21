@@ -61,6 +61,11 @@ function normalize(channel, body, registry = adapters) {
       throw Error('identity')
   if (typeof m.text !== 'string' || !m.text.trim() || m.text.length > 1500)
     throw Error('text')
-  return { ...m, channel, text: m.text.trim() }
+  return {
+    ...m,
+    channel,
+    text: m.text.trim(),
+    locale: ['en', 'zh'].includes(body.locale) ? body.locale : undefined,
+  }
 }
 module.exports = { adapters, normalize }

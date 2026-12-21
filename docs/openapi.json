@@ -1,0 +1,585 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pinqo Bridge API",
+    "version": "0.3.0",
+    "description": "Server-to-server API. Use a different bearer token for each channel. Derive user IDs from an authenticated session."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:38128"
+    }
+  ],
+  "security": [
+    {
+      "channelToken": []
+    }
+  ],
+  "paths": {
+    "/v1/support/events": {
+      "post": {
+        "summary": "Route a support event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "messageId",
+                  "visitorId",
+                  "sessionId",
+                  "message"
+                ],
+                "properties": {
+                  "messageId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "visitorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "sessionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1500
+                  },
+                  "locale": {
+                    "enum": [
+                      "en",
+                      "zh"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    },
+    "/v1/support/ticket": {
+      "post": {
+        "summary": "Retrieve a support ticket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    },
+    "/v1/shop/events": {
+      "post": {
+        "summary": "Route a shop event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "eventId",
+                  "buyerId",
+                  "threadId",
+                  "question"
+                ],
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "buyerId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "threadId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1500
+                  },
+                  "locale": {
+                    "enum": [
+                      "en",
+                      "zh"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    },
+    "/v1/shop/ticket": {
+      "post": {
+        "summary": "Retrieve a shop ticket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    },
+    "/v1/social/events": {
+      "post": {
+        "summary": "Route a social event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "user",
+                  "room",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "user": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "room": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1500
+                  },
+                  "locale": {
+                    "enum": [
+                      "en",
+                      "zh"
+                    ]
+                  },
+                  "mentioned": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    },
+    "/v1/social/ticket": {
+      "post": {
+        "summary": "Retrieve a social ticket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    },
+    "/v1/webhook/events": {
+      "post": {
+        "summary": "Route a webhook event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "user",
+                  "room",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "user": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "room": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1500
+                  },
+                  "locale": {
+                    "enum": [
+                      "en",
+                      "zh"
+                    ]
+                  },
+                  "mentioned": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    },
+    "/v1/webhook/ticket": {
+      "post": {
+        "summary": "Retrieve a webhook ticket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ticket"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event or unknown ticket"
+          },
+          "401": {
+            "description": "Invalid channel credential"
+          },
+          "413": {
+            "description": "Request over 32 KiB"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "503": {
+            "description": "Busy. Retry with the same ID."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "channelToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Result": {
+        "type": "object",
+        "required": [
+          "code",
+          "route",
+          "reply",
+          "trace"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "reply": {
+            "type": "string"
+          },
+          "trace": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ticket": {
+            "type": "string"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "required": [
+          "user",
+          "room",
+          "ticket"
+        ],
+        "properties": {
+          "user": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "room": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ticket": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "required": [
+          "pending",
+          "reply"
+        ],
+        "properties": {
+          "pending": {
+            "type": "boolean"
+          },
+          "reply": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

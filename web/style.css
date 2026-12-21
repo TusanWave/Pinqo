@@ -298,3 +298,45 @@ dialog::backdrop {
     height: 300px;
   }
 }
+.activity {
+  margin-top: 30px;
+}
+#audit small {
+  overflow-wrap: anywhere;
+}
+#language,
+#logout {
+  background: transparent;
+  color: #d8ebff;
+}
+header {
+  flex-wrap: wrap;
+}
+#send button {
+  white-space: nowrap;
+}
+@media (max-width: 580px) {
+  header {
+    gap: 3px;
+  }
+  header b {
+    font-size: 17px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  header span {
+    font-size: 11px;
+  }
+  #tickets input {
+    width: 100%;
+    margin: 0 0 10px;
+  }
+  .channels small {
+    font-size: 11px;
+  }
+  .channels select {
+    max-width: 55%;
+  }
+}

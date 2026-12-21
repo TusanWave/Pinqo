@@ -9,7 +9,7 @@
 <g text-anchor="middle">
 <g class="t"><text x="115" y="95">A   Ingress</text><text x="352" y="95">B   Shared core</text><text x="625" y="95">C   Route selection</text><text x="1006" y="95">D   Response</text></g>
 <rect class="box" x="28" y="125" width="180" height="235" rx="8"/>
-<g class="t"><text x="118" y="165">Shop</text><text x="118" y="207">Support</text><text x="118" y="249">QQ Bot</text><text x="118" y="291">Social</text><text x="118" y="333">Webhook</text></g>
+<g class="t"><text x="118" y="165">Storefront</text><text x="118" y="207">Support</text><text x="118" y="249">Slack · QQ</text><text x="118" y="291">Telegram</text><text x="118" y="333">Webhook</text></g>
 <rect class="b" x="250" y="161" width="205" height="163" rx="8"/>
 <text x="352" y="194" class="t">Authenticate</text><g class="s"><text x="352" y="227">Normalize event</text><text x="352" y="257">Deduplicate</text><text x="352" y="287">Serialize by session</text></g>
 <rect class="g" x="510" y="120" width="230" height="62" rx="7"/>
@@ -21,7 +21,7 @@
 <rect class="b" x="784" y="304" width="368" height="62" rx="7"/>
 <text x="968" y="330" class="t">Operator-defined model chain</text><text x="968" y="352" class="s">Primary → optional fallback</text>
 <rect class="box" x="861" y="149" width="291" height="111" rx="7"/>
-<text x="1006" y="181" class="t">Channel delivery</text><text x="1006" y="211" class="s">JSON to a trusted bridge</text><text x="1006" y="236" class="s">or native QQ text reply</text>
+<text x="1006" y="181" class="t">Channel delivery</text><text x="1006" y="211" class="s">JSON to a trusted bridge</text><text x="1006" y="236" class="s">or native text reply</text>
 <rect class="box" x="250" y="429" width="490" height="64" rx="7"/>
 <text class="t" x="495" y="456">SQLite · single instance</text><text class="s" x="495" y="479">Event keys · quotas · tickets · preferences</text>
 <rect class="g" x="784" y="429" width="368" height="64" rx="7"/>

@@ -1,3 +1,4 @@
+const { present, english, routes } = require('./messages')
 const { DatabaseSync } = require('node:sqlite')
 const { createHash, randomUUID } = require('node:crypto')
 const { lookup, modelChain } = require('./adapters/services')
@@ -17,6 +18,7 @@ function engine({
  CREATE TABLE IF NOT EXISTS usage(day TEXT,kind TEXT,n INTEGER,PRIMARY KEY(day,kind));
  CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY,channel TEXT,session TEXT,at INTEGER,body TEXT,answer TEXT);
  CREATE UNIQUE INDEX IF NOT EXISTS active ON tickets(session) WHERE answer IS NULL;
+ CREATE TABLE IF NOT EXISTS audit(at INTEGER,role TEXT,action TEXT,detail TEXT);
  CREATE TABLE IF NOT EXISTS prefs(id INTEGER PRIMARY KEY,value TEXT);
  CREATE INDEX IF NOT EXISTS recent ON events(at);`)
   const run = (q, ...p) => db.prepare(q).run(...p),
@@ -36,6 +38,9 @@ function engine({
   const pool = createPool(clock),
     memory = new Map(),
     locks = new Map()
+  function audit(role, action, detail) {
+    run('INSERT INTO audit VALUES(?,?,?,?)', clock(), role, action, detail)
+  }
   function limits({ tasks, calls, ambient }) {
     if (
       ![tasks, calls, ambient].every(
@@ -44,6 +49,7 @@ function engine({
       ambient > 100
     )
       throw Error('limits')
+    audit('admin', 'limits', JSON.stringify({ tasks, calls, ambient }))
     run(
       'INSERT OR REPLACE INTO prefs VALUES(1,?)',
       JSON.stringify({ tasks, calls, ambient }),
@@ -59,6 +65,7 @@ function engine({
     ).changes
   }
   function clean() {
+    run('DELETE FROM audit WHERE at<?', clock() - 31 * 86400000)
     run('DELETE FROM events WHERE at<?', clock() - 86400000)
     run('DELETE FROM tickets WHERE at<?', clock() - 7 * 86400000)
     run(
@@ -73,6 +80,7 @@ function engine({
       mode,
       day: day(),
       limits: prefs(),
+      audit: all('SELECT * FROM audit ORDER BY rowid DESC LIMIT 25'),
       counts: Object.fromEntries(
         all('SELECT kind,n FROM usage WHERE day=?', day()).map((x) => [
           x.kind,
@@ -87,7 +95,8 @@ function engine({
       ),
     }
   }
-  function answer(id, text) {
+  function answer(id, text, role = 'admin') {
+    clean()
     if (
       typeof text !== 'string' ||
       !text.trim() ||
@@ -99,6 +108,7 @@ function engine({
       ).changes
     )
       throw Error('ticket')
+    audit(role, 'answer', id)
   }
   function ticket(channel, user, room, id) {
     clean()
@@ -125,7 +135,7 @@ function engine({
         Math.random() * 100 >= prefs().ambient)
     )
       return out('静默', '')
-    if (text === '/进度') {
+    if (/^(?:\/进度|\/?status)$/i.test(text)) {
       const row = one(
         'SELECT answer FROM tickets WHERE session=? ORDER BY at DESC LIMIT 1',
         s,
@@ -139,7 +149,7 @@ function engine({
       return out('人工排队', '已在排队，请等待人工答复。', {
         ticket: current.id,
       })
-    if (/^(转人工|人工客服|\/human)(?:[ ：:]|$)/i.test(text)) {
+    if (/^(转人工|人工客服|\/?human)(?:[ ：:]|$)/i.test(text)) {
       const id = randomUUID()
       run(
         'INSERT INTO tickets VALUES(?,?,?,?,?,NULL)',
@@ -147,27 +157,44 @@ function engine({
         channel,
         s,
         clock(),
-        text.replace(/^(转人工|人工客服|\/human)[ ：:]*/i, '') ||
-          '请求人工服务',
+        text.replace(/^(转人工|人工客服|\/?human)[ ：:]*/i, '') ||
+          (english(m) ? 'Agent requested' : '请求人工服务'),
       )
       return out('转人工', '已提交问题，请输入 /进度 查询答复。', {
         ticket: id,
       })
     }
+    if (/^\/(help|start|menu)$|^help$/i.test(text))
+      return out(
+        '本地指令',
+        [
+          ...Object.keys(config.faq).filter((x) => !/[㐀-鿿]/.test(x)),
+          ...(channel === 'shop' ? ['/order ID'] : []),
+          '/human message',
+          '/status',
+        ].join(' · '),
+      )
     if (/^\/菜单$|^帮助$/.test(text))
       return out(
         '本地指令',
         [
-          ...Object.keys(config.faq),
+          ...Object.keys(config.faq).filter((x) => /[㐀-鿿]/.test(x)),
           ...(channel === 'shop' ? ['查订单 编号'] : []),
           '转人工 问题描述',
           '/进度',
         ].join(' · '),
       )
     if (Object.hasOwn(config.faq, text)) return out('知识库', config.faq[text])
-    if (channel === 'shop' && /订单|物流|快递/.test(text)) {
+    const faqKey = Object.keys(config.faq).find(
+      (k) => k.toLowerCase() === text.toLowerCase(),
+    )
+    if (faqKey) return out('知识库', config.faq[faqKey])
+    if (
+      channel === 'shop' &&
+      /订单|物流|快递|\border(s)?\b|\btracking\b/i.test(text)
+    ) {
       const id = text.match(
-        /^(?:查)?(?:订单|物流|快递)\s*([a-zA-Z0-9_-]+)$/,
+        /^(?:(?:查)?(?:订单|物流|快递)\s*|\/?(?:order|tracking)\s+#?)([a-zA-Z0-9_-]+)$/i,
       )?.[1]
       if (id && mode === 'live' && env.ORDER_URL) {
         const status = await lookup(transport, env, m.user, id).catch(
@@ -184,7 +211,9 @@ function engine({
       )
     }
     if (
-      /\d{7}|密码|验证码|密钥|身份证|银行卡|https?:\/\/|\S+@\S+\./i.test(text)
+      /\d{7}|password|passcode|credit card|api[_ -]?key|bearer |one.time code|密码|验证码|密钥|身份证|银行卡|https?:\/\/|\S+@\S+\./i.test(
+        text,
+      )
     )
       return out('隐私拦截', '请移除敏感信息，或联系人工客服。')
     const live = mode === 'live'
@@ -194,7 +223,11 @@ function engine({
         !(env.AI_CHANNELS || '').split(',').includes(channel))
     )
       return out('本地模式', '可以输入 /菜单 或 转人工。')
-    if (!prefs().calls || !count('tasks', prefs().tasks))
+    if (
+      (one("SELECT n FROM usage WHERE day=? AND kind='calls'", day())?.n ||
+        0) >= prefs().calls ||
+      !count('tasks', prefs().tasks)
+    )
       return out('额度拦截', '今日 AI 任务已用完，可使用 /菜单 或 转人工。')
     const history = memory.get(s)?.messages || []
     const messages = [
@@ -260,6 +293,11 @@ function engine({
     })
     return out(live ? '模型回复' : '模拟模型', reply)
   }
+  function cachedResult(value, m) {
+    if (!value) return present(m, { route: '处理中', reply: '', trace: [] })
+    const result = JSON.parse(value)
+    return result.code ? result : present(m, result)
+  }
   async function processEvent(m, fail = false) {
     clean()
     const s = key(m.channel, m.user, m.room),
@@ -275,7 +313,7 @@ function engine({
     ) {
       const cached = one('SELECT result FROM events WHERE id=?', id)
       return {
-        ...JSON.parse(cached.result || '{"route":"处理中","reply":""}'),
+        ...cachedResult(cached.result, m),
         duplicate: true,
       }
     }
@@ -290,10 +328,38 @@ function engine({
     if (locks.get(s) === job) locks.delete(s)
     if (!result.trace.length) count('local')
     count(result.route)
-    run('UPDATE events SET result=? WHERE id=?', JSON.stringify(result), id)
-    return result
+    const response = present(m, result)
+    run('UPDATE events SET result=? WHERE id=?', JSON.stringify(response), id)
+    return response
+  }
+  function metrics() {
+    clean()
+    const counters = Object.fromEntries(
+      all('SELECT kind,n FROM usage WHERE day=?', day()).map((x) => [
+        x.kind,
+        x.n,
+      ]),
+    )
+    return (
+      [
+        ...['events', 'local', 'tasks', 'calls', 'sent', 'delivery_errors'].map(
+          (k) => 'pinqo_daily_' + k + ' ' + (counters[k] || 0),
+        ),
+        ...Object.entries(routes).map(
+          ([label, [code]]) =>
+            'pinqo_daily_routes{route="' +
+            code +
+            '"} ' +
+            (counters[label] || 0),
+        ),
+        'pinqo_pending_tickets ' +
+          one('SELECT count(*) AS n FROM tickets WHERE answer IS NULL').n,
+      ].join('\n') + '\n'
+    )
   }
   return {
+    metrics,
+    delivery: (ok) => count(ok ? 'sent' : 'delivery_errors'),
     processEvent,
     limits,
     stats,

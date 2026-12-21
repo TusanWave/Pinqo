@@ -6,7 +6,7 @@ if (!fs.existsSync('.env')) {
   fs.writeFileSync(
     '.env',
     template.replace(
-      /^(ADMIN_TOKEN|TOKEN_[A-Z]+)=$/gm,
+      /^(ADMIN_TOKEN|AGENT_TOKEN|METRICS_TOKEN|TOKEN_[A-Z]+)=$/gm,
       (_, name) => name + '=' + randomBytes(32).toString('hex'),
     ),
     { flag: 'wx', mode: 0o600 },

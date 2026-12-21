@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>TusanHub · 消息工作台</title
+  <title>Pinqo · 消息工作台</title
   ><link rel="stylesheet" href="/style.css" />
   <body>
     <header>
@@ -19,10 +19,12 @@
           stroke-linecap="round"
         >
           <path
-            d="M4 6h9a6 6 0 0 1 6 6v14M4 16h4a6 6 0 0 1 6 6v4M27 6v20"
+            d="M6 27V13a9 9 0 1 1 9 9h-3M12 13a3 3 0 1 1 3 3"
           /></svg
-        >TusanHub</b
-      ><span id="mode">连接中</span><button id="refresh">刷新</button>
+        >Pinqo</b
+      ><span id="mode">连接中</span><button id="language">English</button
+      ><button id="logout" hidden>退出</button
+      ><button id="refresh">刷新</button>
     </header>
     <main>
       <nav>
@@ -111,6 +113,8 @@
               <button class="primary">保存规则</button>
             </form>
             <div id="totals"></div>
+            <h3 class="activity">操作记录</h3>
+            <div id="audit"></div>
           </article>
           <aside>
             <h3>最近处理记录</h3>
@@ -131,6 +135,7 @@
         </form>
       </dialog>
     </main>
+    <script src="/lang.js"></script>
     <script src="/ui.js"></script>
   </body>
 </html>
