@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>TusanHub · 消息工作台</title
+  ><link rel="stylesheet" href="/style.css" />
+  <body>
+    <header>
+      <b
+        ><svg
+          viewBox="0 0 32 32"
+          width="32"
+          height="32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+        >
+          <path
+            d="M4 6h9a6 6 0 0 1 6 6v14M4 16h4a6 6 0 0 1 6 6v4M27 6v20"
+          /></svg
+        >TusanHub</b
+      ><span id="mode">连接中</span><button id="refresh">刷新</button>
+    </header>
+    <main>
+      <nav>
+        <button data-view="lab" class="active">消息调试</button
+        ><button data-view="queue">人工工单 <i id="pending"></i></button
+        ><button data-view="usage">用量与规则</button>
+      </nav>
+      <div id="notice" role="status"></div>
+      <section id="lab">
+        <h1>消息调试</h1>
+        <div class="board">
+          <article>
+            <div class="channels">
+              <select aria-label="选择渠道" id="channel">
+                <option value="shop">网购平台</option>
+                <option value="support">在线客服</option>
+                <option value="qq">QQ 机器人</option>
+                <option value="social">社交账号</option>
+                <option value="webhook">通用 Webhook</option></select
+              ><small>本地会话 · demo</small>
+            </div>
+            <div id="messages" aria-live="polite"></div>
+            <div id="chips"></div>
+            <form id="send">
+              <input
+                id="text"
+                maxlength="1500"
+                required
+                aria-label="消息"
+                placeholder="输入要测试的消息"
+              /><button class="primary">发送 ↑</button>
+            </form>
+            <footer>
+              <label><input type="checkbox" id="fail" /> 模拟首条线路故障</label
+              ><label id="group"
+                ><input type="checkbox" id="quiet" /> 未提及机器人</label
+              >
+            </footer>
+          </article>
+          <aside>
+            <h3>本条消息的处理过程</h3>
+            <ol id="trace"></ol>
+            <div id="meter"></div>
+            <button data-view="usage">调整每日上限 ↗</button>
+          </aside>
+        </div>
+      </section>
+      <section id="queue" hidden>
+        <h1>人工工单</h1>
+        <p>
+          提交后，渠道服务可通过工单接口取回答复。此操作不会主动向外发送消息。
+        </p>
+        <div id="tickets"></div>
+      </section>
+      <section id="usage" hidden>
+        <h1>用量与规则</h1>
+        <div class="board">
+          <article class="padded">
+            <h3>所有渠道共用预算</h3>
+            <p>每日 UTC 00:00 重置。重试也占请求次数，设为 0 可停用。</p>
+            <form id="limits">
+              <label
+                >每日 AI 任务<input
+                  type="number"
+                  id="tasks"
+                  min="0"
+                  max="10000"
+                  required
+              /></label>
+              <label
+                >每日模型请求<input
+                  type="number"
+                  id="calls"
+                  min="0"
+                  max="10000"
+                  required
+              /></label>
+              <label
+                >未被提及时接话概率 (%)<input
+                  type="number"
+                  id="ambient"
+                  min="0"
+                  max="100"
+                  required
+              /></label>
+              <button class="primary">保存规则</button>
+            </form>
+            <div id="totals"></div>
+          </article>
+          <aside>
+            <h3>最近处理记录</h3>
+            <div id="events"></div>
+          </aside>
+        </div>
+      </section>
+      <dialog id="login">
+        <form id="auth">
+          <h2>管理台登录</h2>
+          <input
+            type="password"
+            placeholder="管理令牌"
+            required
+            id="token"
+          /><button class="primary">登录</button>
+          <p id="error"></p>
+        </form>
+      </dialog>
+    </main>
+    <script src="/ui.js"></script>
+  </body>
+</html>

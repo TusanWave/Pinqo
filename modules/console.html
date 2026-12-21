@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tusanbot · 用量实验室</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1017;color:#eff4ff;font:16px/1.7 system-ui;margin:8vh auto;padding:0 5%;max-width:960px}header,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}b{color:#76e5c4}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1px;margin:40px 0 0}p,small{color:#a1afc5}article,li{background:#151d29;border:1px solid #253244;border-radius:14px;padding:17px}article{flex:1;min-width:125px}strong{display:block;font-size:30px}button{cursor:pointer;color:inherit;background:#202b3c;border:none;border-radius:9px;padding:11px 16px;font:inherit;margin:3px 0}button:hover{background:#344767}button:first-child{color:#061712;background:#76e5c4}ul{padding:0;list-style:none}li{margin:8px 0}nav{margin:25px 0}li b{margin-right:14px}
+</style><header><b>●　TUSANBOT　 /　 LOCAL</b><button id="reset">重置本轮</button></header>
+<h1>一条消息，会调用几次模型？</h1><p>离线模拟 · 每轮最多 4 个 AI 任务、5 次请求。先试主模型故障，观察备用线路和计数。</p>
+<section></section><nav><button id="fail">模拟主模型故障</button> <button id="ask">@ 机器人</button> <button id="quiet">普通闲聊</button> <button id="menu">/菜单</button> <button id="usage">/用量</button></nav>
+<small>事件记录　 /　 最新在前　 ·　 所有模型响应均为模拟，外部 API 费用 ¥0</small><ul></ul>
+<script>
+const $=s=>document.querySelector(s)
+function show(d){$('section').innerHTML=Object.entries({events:'收到消息',local:'本地处理',ignored:'静默跳过',tasks:'AI 任务',calls:'模拟请求',blocked:'额度拦截'}).map(([k,t])=>'<article><small>'+t+'</small><strong>'+(d[k]||0)+'</strong></article>').join('')}
+show({})
+document.onclick=async e=>{
+ if(e.target.tagName!=='BUTTON')return
+ const op=e.target.id
+ const d=await (await fetch('/'+op,{method:'POST'})).json()
+ show(d)
+ if(!d.route){$('ul').replaceChildren();return}
+ const li=document.createElement('li'),b=document.createElement('b')
+ b.textContent=d.route;li.append(b,d.reply);$('ul').prepend(li)
+}
+</script></html>

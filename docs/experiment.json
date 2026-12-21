@@ -1,0 +1,23 @@
+[
+  {
+    "requests": 100,
+    "generated": 100,
+    "blocked": 0,
+    "faq": 300,
+    "silent": 600
+  },
+  {
+    "requests": 101,
+    "generated": 100,
+    "blocked": 0,
+    "faq": 300,
+    "silent": 600
+  },
+  {
+    "requests": 60,
+    "generated": 59,
+    "blocked": 41,
+    "faq": 300,
+    "silent": 600
+  }
+]

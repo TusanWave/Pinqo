@@ -1,0 +1,300 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #182840;
+  background: #f2f5fa;
+  font:
+    15px/1.55 system-ui,
+    'PingFang SC',
+    sans-serif;
+}
+header,
+nav,
+.channels,
+#send,
+footer,
+header b,
+label,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  background: #142841;
+  color: white;
+  padding: 16px max(4%, calc((100% - 1140px) / 2));
+}
+header b {
+  font-size: 22px;
+  letter-spacing: -0.8px;
+  margin-right: auto;
+}
+svg {
+  color: #72ddcc;
+}
+header span {
+  color: #9ae9d6;
+  font-size: 13px;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: #eef3fa;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.95);
+}
+button:disabled {
+  opacity: 0.55;
+}
+header button {
+  background: #29405d;
+  font-size: 13px;
+}
+main {
+  max-width: 1140px;
+  width: 92%;
+  margin: auto;
+}
+nav {
+  border-bottom: 1px solid #d7dfec;
+  gap: 25px;
+}
+nav button {
+  background: none;
+  border-radius: 0;
+  padding: 16px 0;
+  color: #51637b;
+  border-bottom: 3px solid transparent;
+}
+.active {
+  color: #2052d1;
+  border-color: currentColor;
+  font-weight: 650;
+}
+i {
+  font-style: normal;
+  font-size: 13px;
+}
+h1 {
+  font-size: 28px;
+  margin: 24px 0 18px;
+}
+h3 {
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+.board {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: 22px;
+  margin-bottom: 30px;
+}
+article,
+aside,
+dialog {
+  background: white;
+  border: 1px solid #dbe2ed;
+  border-radius: 18px;
+  overflow: hidden;
+  min-width: 0;
+}
+aside,
+.padded,
+dialog {
+  padding: 25px;
+}
+.channels {
+  padding: 18px 22px;
+  border-bottom: 1px solid #e4e9f1;
+  justify-content: space-between;
+}
+select {
+  font-weight: 650;
+}
+small,
+p,
+footer,
+.line {
+  color: #5b6e87;
+}
+#messages {
+  height: clamp(275px, 39vh, 520px);
+  overflow: auto;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(#f8faff, #fff);
+}
+.bubble {
+  padding: 12px 16px;
+  max-width: 85%;
+  border-radius: 16px 16px 16px 4px;
+  align-self: start;
+  background: #edf2f9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.mine,
+.primary {
+  color: white;
+  background: #2556d8;
+}
+.mine {
+  align-self: end;
+  border-radius: 16px 16px 4px 16px;
+}
+#chips {
+  padding: 10px 20px;
+}
+#chips button {
+  color: #2451bd;
+  font-size: 13px;
+  padding: 6px 10px;
+  margin: 3px;
+}
+#send {
+  border: 1px solid #b9c8de;
+  margin: 0 20px;
+  padding: 6px;
+  border-radius: 13px;
+}
+#send input {
+  flex: 1;
+  min-width: 0;
+  background: white;
+}
+footer {
+  padding: 15px 21px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+label {
+  gap: 4px;
+}
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 30px;
+}
+li {
+  padding: 0 0 27px 24px;
+  border-left: 2px solid #bcded8;
+  position: relative;
+  margin-left: 6px;
+  overflow-wrap: anywhere;
+}
+li:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+li:before {
+  position: absolute;
+  content: '';
+  top: 5px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  background: #008570;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #e2f6f1;
+}
+li small {
+  display: block;
+  margin-top: 4px;
+}
+.line {
+  justify-content: space-between;
+  margin: 14px 0 5px;
+  font-size: 14px;
+}
+.line b {
+  color: #162942;
+}
+progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #2556d8;
+}
+#meter {
+  border-top: 1px solid #dde4ef;
+  padding: 12px 0 24px;
+}
+#limits label {
+  justify-content: space-between;
+  margin: 17px 0;
+}
+#limits input {
+  width: 125px;
+}
+#notice {
+  color: #126c63;
+  margin-top: 8px;
+}
+#tickets article {
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+#tickets input {
+  width: 70%;
+  margin-right: 8px;
+}
+dialog::backdrop {
+  background: #12263eb0;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 780px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+  header b {
+    font-size: 18px;
+    gap: 6px;
+  }
+  nav {
+    gap: 17px;
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 23px;
+    margin: 15px 0;
+  }
+  .channels {
+    padding: 12px;
+  }
+  #send {
+    margin: 0 10px;
+  }
+  footer,
+  #chips {
+    padding: 10px;
+  }
+  .padded,
+  aside {
+    padding: 18px;
+  }
+  header {
+    gap: 8px;
+  }
+  header button {
+    padding: 7px;
+  }
+  #messages {
+    height: 300px;
+  }
+}

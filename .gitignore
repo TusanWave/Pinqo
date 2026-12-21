@@ -1,0 +1,12 @@
+.env*
+.edgeone/
+node_modules/
+*.log
+.DS_Store
+*.pem
+.deployment.json
+
+data/
+*.sqlite*
+config.local.json
+!.env.example

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 555" fill="#172e48" font-family="Arial, sans-serif">
+<defs>
+<marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#415975"/></marker>
+<style>.h{font: bold 23px Georgia,serif}.a{stroke:#415975;stroke-width:1.8;fill:none;marker-end:url(#end)}.t{font-size:18px;font-weight:bold}.s{font-size:16px;fill:#435a71}.box{stroke:#a0afbf;stroke-width:1.4;fill:#f5f8fb}.b{fill:#e9f1ff;stroke:#557ab3;stroke-width:1.5}.g{fill:#e5f5f0;stroke:#338276;stroke-width:1.5}</style>
+</defs>
+<rect width="1180" height="555" fill="white"/>
+<text class="h" x="28" y="38">Fig. 1   |   Channel-independent message processing</text>
+<path stroke="#8a9aab" d="M28 56H1152"/>
+<g text-anchor="middle">
+<g class="t"><text x="115" y="95">A   Ingress</text><text x="352" y="95">B   Shared core</text><text x="625" y="95">C   Route selection</text><text x="1006" y="95">D   Response</text></g>
+<rect class="box" x="28" y="125" width="180" height="235" rx="8"/>
+<g class="t"><text x="118" y="165">Shop</text><text x="118" y="207">Support</text><text x="118" y="249">QQ Bot</text><text x="118" y="291">Social</text><text x="118" y="333">Webhook</text></g>
+<rect class="b" x="250" y="161" width="205" height="163" rx="8"/>
+<text x="352" y="194" class="t">Authenticate</text><g class="s"><text x="352" y="227">Normalize event</text><text x="352" y="257">Deduplicate</text><text x="352" y="287">Serialize by session</text></g>
+<rect class="g" x="510" y="120" width="230" height="62" rx="7"/>
+<text x="625" y="146" class="t">Local rules</text><text x="625" y="168" class="s">Silence · FAQ · orders</text>
+<rect class="box" x="510" y="212" width="230" height="62" rx="7"/>
+<text x="625" y="238" class="t">Human handoff</text><text x="625" y="260" class="s">Ticket · status query</text>
+<rect class="b" x="510" y="304" width="230" height="62" rx="7"/>
+<text x="625" y="330" class="t">Budget gate</text><text x="625" y="352" class="s">Tasks + each attempt</text>
+<rect class="b" x="784" y="304" width="368" height="62" rx="7"/>
+<text x="968" y="330" class="t">Operator-defined model chain</text><text x="968" y="352" class="s">Primary → optional fallback</text>
+<rect class="box" x="861" y="149" width="291" height="111" rx="7"/>
+<text x="1006" y="181" class="t">Channel delivery</text><text x="1006" y="211" class="s">JSON to a trusted bridge</text><text x="1006" y="236" class="s">or native QQ text reply</text>
+<rect class="box" x="250" y="429" width="490" height="64" rx="7"/>
+<text class="t" x="495" y="456">SQLite · single instance</text><text class="s" x="495" y="479">Event keys · quotas · tickets · preferences</text>
+<rect class="g" x="784" y="429" width="368" height="64" rx="7"/>
+<text class="t" x="968" y="456">Self-hosted console</text><text class="s" x="968" y="479">Usage · rules · agent replies</text>
+</g>
+<path class="a" d="M208 243H250"/><path class="a" d="M455 243H510"/><path class="a" d="M481 243V151H510"/><path class="a" d="M481 243V335H510"/>
+<path class="a" d="M740 151H800V177H861"/><path class="a" d="M740 243H800V229H861"/><path class="a" d="M740 335H784"/><path class="a" d="M1006 304V260"/>
+<g stroke-dasharray="5 5"><path class="a" d="M352 324V429"/><path class="a" d="M625 366V429"/><path class="a" d="M784 461H740"/></g>
+<path class="a" d="M28 530H74"/><text x="86" y="535" class="s">Message flow</text><path class="a" stroke-dasharray="5 5" d="M249 530H295"/><text x="309" y="535" class="s">Control and persistence</text>
+</svg>

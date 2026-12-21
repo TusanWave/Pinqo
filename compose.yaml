@@ -1,0 +1,21 @@
+services:
+  hub:
+    build: .
+    env_file: .env
+    environment:
+      LIVE: "1"
+      BIND_ALL: "1"
+      PORT: "38128"
+    ports:
+      - "127.0.0.1:38128:38128"
+    volumes:
+      - hub-data:/app/data
+      - ./config.local.json:/app/config.local.json:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:38128/health').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  hub-data:

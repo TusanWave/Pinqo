@@ -1,0 +1,10 @@
+.git
+.github
+data
+*.sqlite*
+*.log
+.env*
+config.local.json
+node_modules
+docs
+test
