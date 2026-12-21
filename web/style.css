@@ -340,3 +340,61 @@ header {
     max-width: 55%;
   }
 }
+nav {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.projectGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 36px;
+}
+.projectGrid img {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid #dbe2ed;
+}
+.projectGrid h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.projectGrid p,
+#accountList h3 {
+  overflow-wrap: anywhere;
+}
+.tools {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 14px 0 22px;
+}
+.warn {
+  color: #a23813;
+}
+#accountList article {
+  margin-bottom: 16px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  resize: vertical;
+  border: 1px solid #c7d6e9;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  margin-top: 15px;
+}
+@media (max-width: 780px) {
+  .projectGrid {
+    grid-template-columns: 1fr;
+  }
+  .projectGrid img {
+    grid-row: 1;
+  }
+  nav button {
+    padding: 8px 0;
+  }
+}

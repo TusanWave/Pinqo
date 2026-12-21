@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Added public GitHub project snapshots, change notifications, bilingual posters and a standalone SVG exporter.
+- Added per-profile controls for messaging, replies and subscriptions. Existing single-channel callback URLs remain available.
+- Added Discord, X, Weixin iLink, WeChat Official Account bridge, WeCom and OneBot 11 integrations. See [account requirements](docs/accounts.md).
+- New project and profile features are opt-in. Existing installations can add an empty accounts array to config.local.json. Restart to create the additive SQLite tables.
+
 ## 0.3.0
 
 - Introduced the Pinqo name, English documentation, Simplified Chinese guide and bilingual console.

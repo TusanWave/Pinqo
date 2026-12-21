@@ -2,6 +2,11 @@ const lang =
   localStorage.getItem('language') ||
   (navigator.language.startsWith('zh') ? 'zh' : 'en')
 const translations = {
+  项目进度: 'Projects',
+  项目海报: 'Poster',
+  账号管理: 'Accounts',
+  更新账号: 'Account settings',
+  发布消息: 'Publish message',
   'Pinqo · 消息工作台': 'Pinqo · Message console',
   连接中: 'Connecting',
   刷新: 'Refresh',

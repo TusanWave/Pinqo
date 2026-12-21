@@ -18,9 +18,7 @@
           stroke-width="4"
           stroke-linecap="round"
         >
-          <path
-            d="M6 27V13a9 9 0 1 1 9 9h-3M12 13a3 3 0 1 1 3 3"
-          /></svg
+          <path d="M6 27V13a9 9 0 1 1 9 9h-3M12 13a3 3 0 1 1 3 3" /></svg
         >Pinqo</b
       ><span id="mode">连接中</span><button id="language">English</button
       ><button id="logout" hidden>退出</button
@@ -31,6 +29,8 @@
         <button data-view="lab" class="active">消息调试</button
         ><button data-view="queue">人工工单 <i id="pending"></i></button
         ><button data-view="usage">用量与规则</button>
+        <button data-view="projects" hidden>项目进度</button
+        ><button data-view="accounts" hidden>账号管理</button>
       </nav>
       <div id="notice" role="status"></div>
       <section id="lab">
@@ -121,6 +121,15 @@
             <div id="events"></div>
           </aside>
         </div>
+      </section>
+      <section id="projects" hidden>
+        <h1>项目进度</h1>
+        <div id="projectContent"></div>
+      </section>
+      <section id="accounts" hidden>
+        <h1>账号管理</h1>
+        <p id="accountIntro"></p>
+        <div id="accountList"></div>
       </section>
       <dialog id="login">
         <form id="auth">

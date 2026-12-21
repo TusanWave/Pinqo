@@ -1,5 +1,7 @@
 // Stable API identifiers. Localized labels remain available for existing clients.
 const routes = {
+  项目进度: ['progress', 'Project progress'],
+  项目海报: ['poster', 'Project poster'],
   静默: ['silent', 'Silent'],
   工单查询: ['status', 'Ticket status'],
   人工排队: ['pending', 'Waiting for an agent'],

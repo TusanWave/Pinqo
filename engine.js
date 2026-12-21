@@ -298,7 +298,7 @@ function engine({
     const result = JSON.parse(value)
     return result.code ? result : present(m, result)
   }
-  async function processEvent(m, fail = false) {
+  async function processEvent(m, fail = false, local) {
     clean()
     const s = key(m.channel, m.user, m.room),
       id = key(s, m.id)
@@ -321,7 +321,7 @@ function engine({
     const prev = locks.get(s) || Promise.resolve()
     const job = prev
       .catch(() => {})
-      .then(() => decide(m, s, fail))
+      .then(() => (local ? { ...local, trace: [] } : decide(m, s, fail)))
       .catch(() => ({ route: '内部错误', reply: '请稍后重试。', trace: [] }))
     locks.set(s, job)
     const result = await job
@@ -359,6 +359,8 @@ function engine({
   }
   return {
     metrics,
+    db,
+    audit,
     delivery: (ok) => count(ok ? 'sent' : 'delivery_errors'),
     processEvent,
     limits,

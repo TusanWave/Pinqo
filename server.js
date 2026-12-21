@@ -54,6 +54,13 @@ function server({
     }
   const core = engine({ file, env, config, transport })
   const bot = live && qq(env, transport)
+  const ws = require('./workspace').workspace({
+    db: core.db,
+    core,
+    env,
+    config,
+    transport,
+  })
   const jobs = new Set()
   function background(work) {
     jobs.add(work)
@@ -73,7 +80,7 @@ function server({
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     )
     res.setHeader('X-Content-Type-Options', 'nosniff')
     try {
@@ -96,6 +103,16 @@ function server({
         )
         return res.end(fs.readFileSync(path.join(__dirname, 'web', name)))
       }
+      if (
+        req.method === 'GET' &&
+        route === '/project/poster.svg' &&
+        ws.posterUrl &&
+        ws.project.read()
+      ) {
+        res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8')
+        res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+        return res.end(ws.project.state().svg.en)
+      }
       if (req.method === 'GET' && route === '/health')
         return send({ ok: true, live })
       if (req.method === 'GET' && route === '/metrics') {
@@ -109,8 +126,13 @@ function server({
       if (req.method !== 'POST') return send({}, 404)
       const api = route.match(/^\/v1\/([a-z][a-z0-9_]{0,31})\/(events|ticket)$/)
       const name = route.match(/^\/(telegram|slack)\/callback$/)?.[1]
+      const account = route.match(
+        /^\/accounts\/([a-z][a-z0-9_]{0,24})\/callback$/,
+      )?.[1]
       const agent = live && auth(req, env.AGENT_TOKEN)
-      if (name) {
+      if (account) {
+        if (!live) return send({}, 404)
+      } else if (name) {
         if (
           !live ||
           !(name === 'slack' ? env.SLACK_SIGNING_SECRET : env.TELEGRAM_SECRET)
@@ -148,11 +170,19 @@ function server({
       }
       const raw = Buffer.concat(chunks)
       if (
-        (name || api || route === '/qq/callback') &&
+        (account || name || api || route === '/qq/callback') &&
         pending + jobs.size >= maxPending
       ) {
         res.setHeader('Retry-After', '2')
         return send({ error: 'busy' }, 503)
+      }
+      if (account) {
+        try {
+          const ack = ws.inbound(account, raw, req.headers, background)
+          return ack ? send(ack) : send({}, 404)
+        } catch {
+          return send({}, 401)
+        }
       }
       if (name) {
         if (!intl.authorized(name, raw, req.headers, env)) return send({}, 401)
@@ -163,8 +193,8 @@ function server({
         if (event) {
           const msg = normalize(name, event, { [name]: adapters.webhook })
           background(
-            core
-              .processEvent(msg)
+            ws
+              .process(msg)
               .then(async (r) => {
                 if (
                   !r.duplicate &&
@@ -186,8 +216,8 @@ function server({
         if (x.body) {
           const m = normalize('qq', x.body)
           background(
-            core
-              .processEvent(m)
+            ws
+              .process(m)
               .then((r) => {
                 if (r.reply && !r.duplicate && env.QQ_SEND === '1')
                   return bot.send(m, r.reply).then(() => core.delivery(true))
@@ -203,7 +233,7 @@ function server({
         try {
           return send(
             api[2] === 'events'
-              ? await core.processEvent(normalize(api[1], b, registry))
+              ? await ws.process(normalize(api[1], b, registry))
               : core.ticket(api[1], b.user, b.room, b.ticket),
           )
         } finally {
@@ -213,6 +243,15 @@ function server({
       let result
       switch (route) {
         case '/admin/state':
+          break
+        case '/admin/project':
+          await ws.project.refresh()
+          break
+        case '/admin/account':
+          ws.set(b)
+          break
+        case '/admin/publish':
+          await ws.publish(b)
           break
         case '/admin/limits':
           core.limits(b)
@@ -260,7 +299,7 @@ function server({
             },
           )
           m.locale = b.locale === 'zh' ? 'zh' : 'en'
-          result = await core.processEvent(m, !!b.fail)
+          result = await ws.process(m, !!b.fail)
           break
         }
         default:
@@ -273,13 +312,14 @@ function server({
           mode: status.mode,
           tickets: status.tickets,
         })
-      send({ ...status, role: 'admin', result })
+      send({ ...status, ...ws.state(), role: 'admin', result })
     } catch {
       send({ error: 'invalid_request' }, 400)
     }
   })
   srv.on('close', async () => {
     await Promise.allSettled([...jobs])
+    await ws.close()
     core.close()
   })
   return srv

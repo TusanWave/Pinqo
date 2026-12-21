@@ -34,7 +34,7 @@ Open the console on the same local address. Use ADMIN_TOKEN to manage budgets or
 
 ## Integration surface
 
-|Integration|Included in v0.3|What you supply|
+|Integration|Core support|What you supply|
 |---|---|---|
 |[Slack](channels.md#slack)|Signed Events API callbacks, DMs and threaded app mentions|A Slack app installed in one workspace|
 |[Telegram](channels.md#telegram)|Private bot chats, webhook secret and optional user allowlist|Bot credentials and a registered webhook|
@@ -69,6 +69,7 @@ Use code to branch on results. Route is a display string. Reply is plain text an
 
 |Code|Meaning|
 |---|---|
+|progress, poster|Project snapshot or sharing option|
 |silent|No response required|
 |command, faq, order|Local command, exact answer or order service result|
 |handoff, pending, status|Ticket created, waiting or status lookup|

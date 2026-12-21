@@ -8,5 +8,6 @@
     "Shipping": "Enter your destination at checkout to see shipping options."
   },
   "orders": [],
-  "prompt": "Answer in the language of the customer. Never invent order details, payments, refunds or completed actions. If unsure, suggest /human."
+  "prompt": "Answer in the language of the customer. Never invent order details, payments, refunds or completed actions. If unsure, suggest /human.",
+  "accounts": []
 }

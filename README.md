@@ -28,6 +28,29 @@ Open [the local playground](http://127.0.0.1:38128). The playground uses synthet
 |Enable **Simulate a provider failure** and send `Hello`.|With both routes available, the trace shows two attempts for one task.|
 |Set the daily request limit to zero under **Usage & limits**.|An open question receives a limit notice. The local FAQ still answers `Hours`.|
 
+## Project reports and account profiles
+
+Set `PROJECT_REPO=owner/repository` in a live installation to track one public GitHub repository. Pinqo refreshes the latest commits, release, open issues, pull requests and workflow status every hour by default. A failed sync preserves the last successful snapshot. Type `/progress` for a summary or `/poster` for the configured sharing option.
+
+![Project report preview and download controls using sample data](docs/projects.png)
+
+The console exports English and Chinese SVG or 1080 × 1350 PNG posters. To generate a single SVG without a server, use a new output filename.
+
+```sh
+node scripts/poster.js TusanWave/Pinqo report.svg en
+```
+
+**Accounts** lets administrators pause individual profiles, allow replies and subscribe selected destinations to project changes. The first successful sync establishes a baseline. Discord and Telegram profiles can attach an SVG. Real sends are disabled by default.
+
+|Profile|Available integration|
+|---|---|
+|Discord and X|Discord channel posts and signed commands. X user-authorized posts and optional allowlisted mentions.|
+|WeChat and WeCom|Bound iLink bot conversations, Official Account customer service via a trusted gateway, or group robot notifications.|
+|QQ|Official bot callbacks or an existing authorized OneBot 11 gateway for one destination.|
+|Telegram and Slack|Separate callback routes and posting destinations per bot.|
+
+See [account setup, credentials and limitations](docs/accounts.md). Pinqo does not log in to personal clients or control an entire inbox. Connector tests use synthetic events and mocked sends.
+
 ## Integration options
 
 Choose a native adapter when Pinqo can receive the platform callback directly. For an existing application, use a trusted backend to verify the customer’s identity, call the bridge API and deliver the reply.
